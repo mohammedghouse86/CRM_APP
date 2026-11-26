@@ -84,6 +84,9 @@ module.exports = [
 
   E('PATCH', '/api/users/me', { title: 'Update own profile', auth: 'api', sample: { body: { name: 'Ana Agent' } }, vulns: [22, 137], desc: 'Accepts role changes for the caller (privilege escalation).' }, async (ctx) => {
     const me = store.db.users.find((u) => u.id === ctx.user.id);
+    if (Object.prototype.hasOwnProperty.call(ensureObject(ctx.body), 'password')) {
+      throw new HttpError(403, 'Password change is disabled in this demo app');
+    }
     Object.assign(me, ensureObject(ctx.body), { id: me.id });
     store.touch();
     return ctx.json(200, publicUser(me));
