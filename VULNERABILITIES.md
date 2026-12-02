@@ -2,9 +2,9 @@
 
 Every endpoint in this app lists the categories it exhibits. Use this file to check what a scan should find.
 
-- Endpoints: **151**
-- Categories: **142**
-- Covered by at least one endpoint: **139**
+- Endpoints: **182**
+- Categories: **151**
+- Covered by at least one endpoint: **148**
 - Host-level or partly host-level (TLS and HTTP redirect are handled by Render): **4** (see notes)
 
 ## Categories
@@ -153,6 +153,15 @@ Every endpoint in this app lists the categories it exhibits. Use this file to ch
 | 140 | Broken Authentication (Cross-Environment Token Acceptance) | `Broken Authentication (Cross-Environment Token Acceptance)` | Authentication & tokens | Disabled | `POST /api/auth/validate-env` |  |
 | 141 | NOSQL_Injection | `NOSQL_Injection` | Injection & input | Disabled | `POST /api/search/query` |  |
 | 142 | SQL_Injection | `SQL_Injection` | Injection & input | Disabled | `GET /api/reports/sql` |  |
+| 143 | Role Gained Access to a Brand-New Workflow | `pac_ui_grant_new` | Access control drift | Running | `GET /api/forecasts`<br>`GET /api/territories`<br>`GET /api/quotes` |  |
+| 144 | Role Gained a Pre-Existing Workflow (Privilege Creep) | `pac_ui_grant_drift` | Access control drift | Running | `GET /api/approvals`<br>`GET /api/commissions`<br>`GET /api/price-rules`<br>`GET /api/retention-policies` |  |
+| 145 | New Workflow Hidden From Role but Reachable by Forced Browsing | `pac_ui_shadow_deny` | Access control drift | Running | `GET /api/integrations`<br>`GET /api/export-jobs`<br>`GET /api/feature-flags` |  |
+| 146 | New Workflow-Backed Endpoint Reachable by Role | `pac_api_grant_coherent` | Access control drift | Running | `POST /api/deals/:id/archive`<br>`POST /api/tasks/:id/reassign`<br>`POST /api/contacts/:id/merge` |  |
+| 147 | New Endpoint With No UI Path (BFLA From Day One) | `pac_api_shadow_born` | Access control drift | Running | `POST /api/internal/recalculate`<br>`GET /api/internal/revenue`<br>`POST /api/bulk/contacts/archive` |  |
+| 148 | Old Endpoint Newly Reachable by Role (UI-Consistent) | `pac_api_grant_drift` | Access control drift | Running | `POST /api/campaigns/:id/schedule`<br>`POST /api/products/:id/discount`<br>`POST /api/invoices/:id/refund`<br>`POST /api/companies/:id/transfer-owner` |  |
+| 149 | Old Endpoint, No UI Path, Role Reach Grew (Pure BFLA) | `pac_api_escalation_silent` | Access control drift | Running | `GET /api/internal/audit-export`<br>`POST /api/internal/impersonate`<br>`GET /api/internal/db-stats`<br>`PUT /api/internal/rate-limits` |  |
+| 150 | New Exposure - Cross-User Access Allowed on a New Action | `pac_data_peer_idor_new` | Access control drift | Running | `GET /api/contacts/:id/activity-log`<br>`POST /api/deals/:id/share`<br>`GET /api/notes/:id/history` |  |
+| 151 | Silent Escalation - Cross-User Access Allowed on an Existing Action | `pac_data_peer_idor_drift` | Access control drift | Running | `GET /api/invoices/:id/pdf`<br>`GET /api/contacts/:id/export`<br>`GET /api/campaigns/:id/stats` |  |
 
 ## Endpoints
 
@@ -290,6 +299,37 @@ Every endpoint in this app lists the categories it exhibits. Use this file to ch
 | POST | `/api/templates/render` | Utilities & templates | api | 100 |
 | POST | `/api/tools/validate` | Utilities & templates | api | 98 |
 | GET | `/api/redirect` | Utilities & templates | none | 80 |
+| GET | `/api/forecasts` | Release & access | api | 143 |
+| GET | `/api/territories` | Release & access | api | 143 |
+| GET | `/api/quotes` | Release & access | api | 143 |
+| GET | `/api/approvals` | Release & access | api | 144 |
+| GET | `/api/commissions` | Release & access | api | 144 |
+| GET | `/api/price-rules` | Release & access | api | 144 |
+| GET | `/api/retention-policies` | Release & access | api | 144 |
+| GET | `/api/integrations` | Release & access | api | 145 |
+| GET | `/api/export-jobs` | Release & access | api | 145 |
+| GET | `/api/feature-flags` | Release & access | api | 145 |
+| POST | `/api/deals/:id/archive` | Release & access | api | 146 |
+| POST | `/api/tasks/:id/reassign` | Release & access | api | 146 |
+| POST | `/api/contacts/:id/merge` | Release & access | api | 146 |
+| POST | `/api/internal/recalculate` | Release & access | api | 147 |
+| GET | `/api/internal/revenue` | Release & access | api | 147 |
+| POST | `/api/bulk/contacts/archive` | Release & access | api | 147 |
+| POST | `/api/campaigns/:id/schedule` | Release & access | api | 148 |
+| POST | `/api/products/:id/discount` | Release & access | api | 148 |
+| POST | `/api/invoices/:id/refund` | Release & access | api | 148 |
+| POST | `/api/companies/:id/transfer-owner` | Release & access | api | 148 |
+| GET | `/api/internal/audit-export` | Release & access | api | 149 |
+| POST | `/api/internal/impersonate` | Release & access | api | 149 |
+| GET | `/api/internal/db-stats` | Release & access | api | 149 |
+| PUT | `/api/internal/rate-limits` | Release & access | api | 149 |
+| GET | `/api/contacts/:id/activity-log` | Release & access | api | 150 |
+| POST | `/api/deals/:id/share` | Release & access | api | 150 |
+| GET | `/api/notes/:id/history` | Release & access | api | 150 |
+| GET | `/api/invoices/:id/pdf` | Release & access | api | 151 |
+| GET | `/api/contacts/:id/export` | Release & access | api | 151 |
+| GET | `/api/campaigns/:id/stats` | Release & access | api | 151 |
+| GET | `/api/drift/status` | Release & access | api | — |
 | POST | `/graphql` | GraphQL | fail-open | 90, 92, 93, 95, 136, 12 |
 | GET | `/graphql` | GraphQL | fail-open | 94, 90 |
 | GET | `/graphiql` | GraphQL | none | 91 |

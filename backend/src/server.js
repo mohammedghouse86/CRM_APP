@@ -5,6 +5,7 @@ const store = require('./store');
 const { Router, Ctx, HttpError, readBody, parseBody } = require('./http');
 const { authenticate } = require('./auth');
 const { enforceAccess } = require('./access');
+const drift = require('./drift');
 const endpoints = require('./registry');
 
 store.load();
@@ -41,9 +42,12 @@ const server = http.createServer(async (req, res) => {
       if (m.pathMatched) throw new HttpError(405, 'Method not allowed');
       throw new HttpError(404, 'Not found');
     }
+    // Access-drift endpoints that are new in release 2 do not exist yet in release 1.
+    if (!drift.isDeployed(m.route.meta)) throw new HttpError(404, 'Not found');
     ctx.params = m.params;
     authenticate(ctx, m.route.meta.auth);
     enforceAccess(ctx, m.route.meta.access);
+    drift.enforce(ctx, m.route.meta);
     await m.route.handler(ctx);
     if (store.isDirty() || (ctx.method !== 'GET' && ctx.method !== 'HEAD')) store.save();
   } catch (err) {

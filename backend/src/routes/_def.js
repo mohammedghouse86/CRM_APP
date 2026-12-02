@@ -19,6 +19,8 @@ function endpoint(group, method, path, o, handler) {
       auth: o.auth || 'api',
       vulns: o.vulns || [],
       sample: o.sample || {},
+      drift: o.drift, // id of the access-drift case (see ../drift.js)
+      hidden: o.hidden, // not listed in /api/meta/endpoints
     },
     handler,
   };

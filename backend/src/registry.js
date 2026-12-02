@@ -8,6 +8,7 @@ const endpoints = [
   ...require('./routes/crm'),
   ...require('./routes/platform'),
   ...require('./routes/reports-tools'),
+  ...require('./routes/drift'),
   ...misc,
 ];
 

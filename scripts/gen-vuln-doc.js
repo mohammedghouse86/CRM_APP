@@ -8,7 +8,8 @@ const fs = require('fs');
 const path = require('path');
 
 const ROOT = path.join(__dirname, '..');
-const endpoints = require(path.join(ROOT, 'backend', 'src', 'registry'));
+// Hidden test controls (for example the drift release switch) are left out of the map.
+const endpoints = require(path.join(ROOT, 'backend', 'src', 'registry')).filter((e) => !e.meta.hidden);
 
 // Categories that cannot be produced by application code on a managed host (Render terminates TLS).
 const HOST_LEVEL = {

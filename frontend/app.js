@@ -143,6 +143,10 @@
       if (NAV_ROLES[href] && !NAV_ROLES[href].includes(role)) continue;
       nav.appendChild(h('a', { href, class: route === href.slice(1) || (href === '#/dashboard' && route === '') ? 'active' : '' }, label));
     }
+    // Pages of the current release that this role may see in the menu (from GET /api/drift/status).
+    for (const m of driftUi.modules) {
+      if (m.nav) nav.appendChild(h('a', { href: m.route, class: location.hash === m.route ? 'active' : '' }, m.title));
+    }
   }
   function renderWho() {
     const u = getUser();
@@ -261,7 +265,7 @@
       h('td', null, h('div', { class: 'actions' },
         h('button', { class: 'btn', type: 'button', on: { click: () => openModal(`Edit ${name} #${r.id}`, jsonEditor(r, async (b) => { const x = await api('PATCH', `/api/${name}/${r.id}`, { body: b }); if (x.ok) render(); return x; }, 'Save')) } }, 'Edit'),
         h('button', { class: 'btn danger', type: 'button', on: { click: async () => { if (!confirm(`Delete ${name} #${r.id}?`)) return; const x = await api('DELETE', `/api/${name}/${r.id}`); showRaw(`Delete ${name} #${r.id}`, Promise.resolve(x)); render(); } } }, 'Delete'),
-        (cfg.actions || []).map((a) => h('button', { class: 'btn', type: 'button', on: { click: () => runAction(a, r.id) } }, a.label))
+        [...(cfg.actions || []), ...driftActions(name)].map((a) => h('button', { class: 'btn', type: 'button', on: { click: () => runAction(a, r.id) } }, a.label))
       ))
     ));
     setView(
@@ -661,6 +665,46 @@
       out);
   }
 
+  // ---------- release pages and buttons
+  // The API says which pages and record buttons exist for this role in the current release.
+  let driftUi = { release: 1, modules: [], actions: [] };
+  async function loadDrift() {
+    driftUi = { release: 1, modules: [], actions: [] };
+    if (!getToken()) return;
+    const r = await api('GET', '/api/drift/status');
+    if (r.ok && r.data && Array.isArray(r.data.modules)) driftUi = r.data;
+  }
+  function driftActions(resource) {
+    return driftUi.actions.filter((a) => a.resource === resource).map((a) => ({
+      label: a.label,
+      method: a.method,
+      path: (id) => a.path.replace('{id}', id),
+      prompt: a.prompt || undefined,
+      body: a.bodyKey ? (v) => ({ [a.bodyKey]: a.bodyType === 'number' ? Number(v) : v }) : undefined,
+    }));
+  }
+  async function workflowView(key) {
+    const m = driftUi.modules.find((x) => x.key === key);
+    if (!m) { setView(h('p', null, 'Unknown page')); return; }
+    // No access: show a 403 screen and do not call the API (the API itself is not checked here).
+    if (!m.access) {
+      setView(h('div', { class: 'panel' },
+        h('h1', null, '403 Forbidden'),
+        h('p', null, `Your role (${(getUser() || {}).role}) cannot open this page.`),
+        h('p', { class: 'muted' }, 'Ask an admin for access.')));
+      return;
+    }
+    const res = await api('GET', m.endpoint);
+    const rows = res.data && Array.isArray(res.data.data) ? res.data.data : null;
+    const cols = rows && rows.length ? Object.keys(rows[0]) : [];
+    setView(
+      h('h1', null, m.title),
+      DISCLAIMER,
+      rows
+        ? table(cols, rows.map((r) => tr(cols.map((c) => (r[c] === null || r[c] === undefined ? '' : typeof r[c] === 'object' ? JSON.stringify(r[c]) : String(r[c]))))))
+        : resultBox(res));
+  }
+
   // ---------- router
   const ROUTES = {
     login: loginView,
@@ -685,8 +729,10 @@
     const [head, arg] = hash.split('/');
     const signedIn = !!getToken();
     if (!signedIn && head !== 'explorer' && head !== 'login') { location.hash = '#/login'; return; }
+    await loadDrift();
     renderNav(head);
     renderWho();
+    if (head === 'wf' && arg) return workflowView(arg);
     if (head === 'res' && arg) {
       if (!RES[arg]) { setView(h('p', null, 'Unknown resource')); return; }
       listState.offset = 0;

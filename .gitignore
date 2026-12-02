@@ -6,3 +6,10 @@ backend/uploads/
 # Perfai onboarding exports and extracted logs: local only, never publish
 AppId 6af3c9c9acf63c74c43b31a4/
 AppId 6af4103b699a7394b669aeac/
+AppId */
+Cloud AppId */
+On-Prem AppID */
+Creds saved as static BUG.jpg
+
+# Local-only file: keep out of git
+PLANTED-ISSUES.md

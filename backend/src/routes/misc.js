@@ -6,6 +6,7 @@ const { endpoint } = require('./_def');
 const { ensureObject, nowIso } = require('../resources');
 const { SECRET } = require('../auth');
 const { buildSchema, graphql } = require('graphql');
+const drift = require('../drift');
 
 const RESOURCE_NAMES = ['contacts', 'companies', 'deals', 'tasks', 'invoices', 'products', 'notes', 'campaigns'];
 
@@ -155,7 +156,9 @@ module.exports = [
     return ctx.json(200, { version: 'v0', deprecated: true, data: store.db.contacts });
   }),
   DE('GET', '/api/meta/endpoints', { title: 'List all endpoints', auth: 'none', vulns: [82], desc: 'Full endpoint catalogue used by the API Explorer.' }, async (ctx) => {
-    return ctx.json(200, { count: ALL_META.length, data: ALL_META });
+    // Hidden controls and access-drift endpoints that are not deployed yet are left out. Internal drift ids are not shown.
+    const data = ALL_META.filter((m) => !m.hidden && drift.isDeployed(m)).map(({ drift: _d, hidden: _h, ...rest }) => rest);
+    return ctx.json(200, { count: data.length, data });
   }),
 
   // ===== AI agent API (service-to-service style)

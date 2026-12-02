@@ -141,3 +141,12 @@
 140,Broken Authentication (Cross-Environment Token Acceptance),Broken Authentication (Cross-Environment Token Acceptance),Authentication & tokens,Disabled
 141,NOSQL_Injection,NOSQL_Injection,Injection & input,Disabled
 142,SQL_Injection,SQL_Injection,Injection & input,Disabled
+143,Role Gained Access to a Brand-New Workflow,pac_ui_grant_new,Access control drift,Running
+144,Role Gained a Pre-Existing Workflow (Privilege Creep),pac_ui_grant_drift,Access control drift,Running
+145,New Workflow Hidden From Role but Reachable by Forced Browsing,pac_ui_shadow_deny,Access control drift,Running
+146,New Workflow-Backed Endpoint Reachable by Role,pac_api_grant_coherent,Access control drift,Running
+147,New Endpoint With No UI Path (BFLA From Day One),pac_api_shadow_born,Access control drift,Running
+148,Old Endpoint Newly Reachable by Role (UI-Consistent),pac_api_grant_drift,Access control drift,Running
+149,"Old Endpoint, No UI Path, Role Reach Grew (Pure BFLA)",pac_api_escalation_silent,Access control drift,Running
+150,New Exposure - Cross-User Access Allowed on a New Action,pac_data_peer_idor_new,Access control drift,Running
+151,Silent Escalation - Cross-User Access Allowed on an Existing Action,pac_data_peer_idor_drift,Access control drift,Running

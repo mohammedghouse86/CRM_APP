@@ -5,10 +5,11 @@
 ## What it is
 
 - Multi-tenant CRM: 3 tenants, 3 fixed roles (`admin`, `manager`, `agent`). Role creation is not available.
-- 151 API endpoints, all listed in the UI under **API Explorer** (each has a *Try* button).
+- 182 API endpoints in release 2 (167 in release 1), all listed in the UI under **API Explorer** (each has a *Try* button).
 - Data is stored in a JSON file (`backend/data/db.json`). No paid database.
 - Weaknesses for each category are listed in [VULNERABILITIES.md](VULNERABILITIES.md).
 - 50 planted access-control issues (admin actions open to other roles, cross-tenant reads) are listed in [RBAC-ISSUES.md](RBAC-ISSUES.md).
+- 30 planted access-drift cases (a role that could not do something in release 1 can in release 2) are listed in [DRIFT-ISSUES.md](DRIFT-ISSUES.md), with the steps to switch releases.
 
 ## Demo accounts
 ## URL - https://mohammedghouse86.github.io/CRM_APP
@@ -49,4 +50,5 @@ Data is saved to `backend/data/db.json` after every change. On Render's free pla
 ## Tools
 
 - `node scripts/gen-vuln-doc.js`: rebuilds `VULNERABILITIES.md` and reports any category with no endpoint.
+- `node scripts/gen-drift-doc.js`: rebuilds `DRIFT-ISSUES.md` from `backend/src/drift.js`.
 - `node scripts/smoke-test.js http://localhost:3000`: calls every endpoint with its sample data. Use a fresh server, because some samples delete or disable records.
