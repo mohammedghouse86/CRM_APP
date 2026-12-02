@@ -133,7 +133,7 @@
     ['#/agent', 'AI agent'], ['#/admin', 'Admin'], ['#/monitor', 'Monitoring'], ['#/account', 'Account'], ['#/explorer', 'API Explorer'],
   ];
   // Menu visibility by role. Hidden items still open by typing the URL (the router does not check roles).
-  const NAV_ROLES = { '#/admin': ['admin'], '#/audit': ['admin', 'manager'], '#/billing': ['admin', 'manager'] };
+  const NAV_ROLES = { '#/admin': ['admin'], '#/audit': ['admin', 'manager'], '#/billing': ['admin', 'manager'], '#/explorer': ['admin'] };
   function renderNav(route) {
     const nav = $('#nav');
     nav.innerHTML = '';
@@ -728,7 +728,7 @@
     const hash = location.hash.replace(/^#\/?/, '');
     const [head, arg] = hash.split('/');
     const signedIn = !!getToken();
-    if (!signedIn && head !== 'explorer' && head !== 'login') { location.hash = '#/login'; return; }
+    if (!signedIn && head !== 'login') { location.hash = '#/login'; return; }
     await loadDrift();
     renderNav(head);
     renderWho();
@@ -746,6 +746,14 @@
         h('h1', null, '403 Forbidden'),
         h('p', null, 'Your role (agent) cannot open this page.'),
         h('p', { class: 'muted' }, 'Ask an admin or manager for access.')));
+      return;
+    }
+    // API Explorer: admin only. Other roles get a 403 page and the explorer does not load.
+    if (head === 'explorer' && roleNow !== 'admin') {
+      setView(h('div', { class: 'panel' },
+        h('h1', null, '403 Forbidden'),
+        h('p', null, `Your role (${roleNow}) cannot open this page.`),
+        h('p', { class: 'muted' }, 'Ask an admin for access.')));
       return;
     }
     setView(h('p', { class: 'muted' }, 'Loading...'));

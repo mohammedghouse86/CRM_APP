@@ -65,6 +65,7 @@ Each issue has `enforced: false` in `backend/src/access.js`. The enforcement hel
 
 ## UI visibility
 
+- The API Explorer page is for admins only. Other roles do not see it in the menu and get a 403 page when they open it by URL. The endpoint list it reads (`/api/meta/endpoints`) is still public.
 - The Admin page is hidden from the menu for manager and agent. The Audit and Billing pages are hidden from the menu for agent.
 - Hidden pages still open by URL (for example `#/admin`). The router does not check roles.
 - The Admin page loads fully for manager and agent, then redirects to the dashboard after about 1 second.

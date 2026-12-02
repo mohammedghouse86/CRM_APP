@@ -31,6 +31,7 @@ lines.push('Each issue has `enforced: false` in `backend/src/access.js`. The enf
 lines.push('');
 lines.push('## UI visibility');
 lines.push('');
+lines.push('- The API Explorer page is for admins only. Other roles do not see it in the menu and get a 403 page when they open it by URL. The endpoint list it reads (`/api/meta/endpoints`) is still public.');
 lines.push('- The Admin page is hidden from the menu for manager and agent. The Audit and Billing pages are hidden from the menu for agent.');
 lines.push('- Hidden pages still open by URL (for example `#/admin`). The router does not check roles.');
 lines.push('- The Admin page loads fully for manager and agent, then redirects to the dashboard after about 1 second.');
