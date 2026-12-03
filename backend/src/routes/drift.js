@@ -125,6 +125,15 @@ const HANDLERS = {
   'DRIFT-28': (ctx) => { const i = byId(ctx, 'invoices', 'Invoice'); drift.checkOwner(ctx, 'DRIFT-28', i); return { filename: `${i.number}.pdf`, lines: [`Invoice ${i.number}`, `Amount ${i.amount}`, `Balance ${i.balance}`, `Status ${i.status}`] }; },
   'DRIFT-29': (ctx) => { const c = byId(ctx, 'contacts', 'Contact'); drift.checkOwner(ctx, 'DRIFT-29', c); return { format: 'json', contact: c }; },
   'DRIFT-30': (ctx) => { const c = byId(ctx, 'campaigns', 'Campaign'); drift.checkOwner(ctx, 'DRIFT-30', c); return { campaignId: c.id, quota: c.quota, sent: c.sent, audienceCount: c.audienceCount, status: c.status }; },
+  'DRIFT-31': (ctx) => {
+    const by = {};
+    mine(ctx, 'deals').filter((d) => d.stage === 'won').forEach((d) => { const r = (by[d.ownerId] = by[d.ownerId] || { ownerId: d.ownerId, deals: 0, wonAmount: 0 }); r.deals++; r.wonAmount += d.amount || 0; });
+    return { data: Object.values(by).sort((a, b) => b.wonAmount - a.wonAmount).map((r) => { const u = store.db.users.find((x) => x.id === r.ownerId); return { ...r, name: u ? u.name : null }; }) };
+  },
+  'DRIFT-32': (ctx) => { const t = store.db.tenants.find((x) => x.id === ctx.user.tenantId); return { data: [{ id: 1, name: 'Primary key', key: t.apiKey }] }; },
+  'DRIFT-33': (ctx) => { const i = byId(ctx, 'invoices', 'Invoice'); i.remindersSent = (i.remindersSent || 0) + 1; i.lastReminderAt = nowIso(); i.updatedBy = ctx.user.id; store.touch(); return i; },
+  'DRIFT-34': (ctx) => { store.db.cacheFlushedAt = store.db.cacheFlushedAt || {}; store.db.cacheFlushedAt[ctx.user.tenantId] = nowIso(); store.touch(); return { flushed: true, tenantId: ctx.user.tenantId }; },
+  'DRIFT-35': (ctx) => { const p = byId(ctx, 'products', 'Product'); drift.checkOwner(ctx, 'DRIFT-35', p); const cost = Math.round((Number(p.price) || 0) * 0.6); return { productId: p.id, price: p.price, cost, margin: (Number(p.price) || 0) - cost }; },
 };
 
 const caseEndpoints = drift.CASES.map((c) => {

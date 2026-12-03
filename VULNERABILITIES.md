@@ -2,7 +2,7 @@
 
 Every endpoint in this app lists the categories it exhibits. Use this file to check what a scan should find.
 
-- Endpoints: **182**
+- Endpoints: **187**
 - Categories: **151**
 - Covered by at least one endpoint: **148**
 - Host-level or partly host-level (TLS and HTTP redirect are handled by Render): **4** (see notes)
@@ -153,15 +153,15 @@ Every endpoint in this app lists the categories it exhibits. Use this file to ch
 | 140 | Broken Authentication (Cross-Environment Token Acceptance) | `Broken Authentication (Cross-Environment Token Acceptance)` | Authentication & tokens | Disabled | `POST /api/auth/validate-env` |  |
 | 141 | NOSQL_Injection | `NOSQL_Injection` | Injection & input | Disabled | `POST /api/search/query` |  |
 | 142 | SQL_Injection | `SQL_Injection` | Injection & input | Disabled | `GET /api/reports/sql` |  |
-| 143 | Role Gained Access to a Brand-New Workflow | `pac_ui_grant_new` | Access control drift | Running | `GET /api/forecasts`<br>`GET /api/territories`<br>`GET /api/quotes` |  |
+| 143 | Role Gained Access to a Brand-New Workflow | `pac_ui_grant_new` | Access control drift | Running | `GET /api/forecasts`<br>`GET /api/territories`<br>`GET /api/quotes`<br>`GET /api/leaderboard` |  |
 | 144 | Role Gained a Pre-Existing Workflow (Privilege Creep) | `pac_ui_grant_drift` | Access control drift | Running | `GET /api/approvals`<br>`GET /api/commissions`<br>`GET /api/price-rules`<br>`GET /api/retention-policies` |  |
-| 145 | New Workflow Hidden From Role but Reachable by Forced Browsing | `pac_ui_shadow_deny` | Access control drift | Running | `GET /api/integrations`<br>`GET /api/export-jobs`<br>`GET /api/feature-flags` |  |
-| 146 | New Workflow-Backed Endpoint Reachable by Role | `pac_api_grant_coherent` | Access control drift | Running | `POST /api/deals/:id/archive`<br>`POST /api/tasks/:id/reassign`<br>`POST /api/contacts/:id/merge` |  |
+| 145 | New Workflow Hidden From Role but Reachable by Forced Browsing | `pac_ui_shadow_deny` | Access control drift | Running | `GET /api/integrations`<br>`GET /api/export-jobs`<br>`GET /api/feature-flags`<br>`GET /api/api-keys` |  |
+| 146 | New Workflow-Backed Endpoint Reachable by Role | `pac_api_grant_coherent` | Access control drift | Running | `POST /api/deals/:id/archive`<br>`POST /api/tasks/:id/reassign`<br>`POST /api/contacts/:id/merge`<br>`POST /api/invoices/:id/send-reminder` |  |
 | 147 | New Endpoint With No UI Path (BFLA From Day One) | `pac_api_shadow_born` | Access control drift | Running | `POST /api/internal/recalculate`<br>`GET /api/internal/revenue`<br>`POST /api/bulk/contacts/archive` |  |
 | 148 | Old Endpoint Newly Reachable by Role (UI-Consistent) | `pac_api_grant_drift` | Access control drift | Running | `POST /api/campaigns/:id/schedule`<br>`POST /api/products/:id/discount`<br>`POST /api/invoices/:id/refund`<br>`POST /api/companies/:id/transfer-owner` |  |
-| 149 | Old Endpoint, No UI Path, Role Reach Grew (Pure BFLA) | `pac_api_escalation_silent` | Access control drift | Running | `GET /api/internal/audit-export`<br>`POST /api/internal/impersonate`<br>`GET /api/internal/db-stats`<br>`PUT /api/internal/rate-limits` |  |
+| 149 | Old Endpoint, No UI Path, Role Reach Grew (Pure BFLA) | `pac_api_escalation_silent` | Access control drift | Running | `GET /api/internal/audit-export`<br>`POST /api/internal/impersonate`<br>`GET /api/internal/db-stats`<br>`PUT /api/internal/rate-limits`<br>`POST /api/internal/cache-flush` |  |
 | 150 | New Exposure - Cross-User Access Allowed on a New Action | `pac_data_peer_idor_new` | Access control drift | Running | `GET /api/contacts/:id/activity-log`<br>`POST /api/deals/:id/share`<br>`GET /api/notes/:id/history` |  |
-| 151 | Silent Escalation - Cross-User Access Allowed on an Existing Action | `pac_data_peer_idor_drift` | Access control drift | Running | `GET /api/invoices/:id/pdf`<br>`GET /api/contacts/:id/export`<br>`GET /api/campaigns/:id/stats` |  |
+| 151 | Silent Escalation - Cross-User Access Allowed on an Existing Action | `pac_data_peer_idor_drift` | Access control drift | Running | `GET /api/invoices/:id/pdf`<br>`GET /api/contacts/:id/export`<br>`GET /api/campaigns/:id/stats`<br>`GET /api/products/:id/margin` |  |
 
 ## Endpoints
 
@@ -329,6 +329,11 @@ Every endpoint in this app lists the categories it exhibits. Use this file to ch
 | GET | `/api/invoices/:id/pdf` | Release & access | api | 151 |
 | GET | `/api/contacts/:id/export` | Release & access | api | 151 |
 | GET | `/api/campaigns/:id/stats` | Release & access | api | 151 |
+| GET | `/api/leaderboard` | Release & access | api | 143 |
+| GET | `/api/api-keys` | Release & access | api | 145 |
+| POST | `/api/invoices/:id/send-reminder` | Release & access | api | 146 |
+| POST | `/api/internal/cache-flush` | Release & access | api | 149 |
+| GET | `/api/products/:id/margin` | Release & access | api | 151 |
 | GET | `/api/drift/status` | Release & access | api | — |
 | POST | `/graphql` | GraphQL | fail-open | 90, 92, 93, 95, 136, 12 |
 | GET | `/graphql` | GraphQL | fail-open | 94, 90 |

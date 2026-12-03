@@ -5,11 +5,11 @@
 ## What it is
 
 - Multi-tenant CRM: 3 tenants, 3 fixed roles (`admin`, `manager`, `agent`). Role creation is not available.
-- 182 API endpoints in release 2 (167 in release 1), all listed in the UI under **API Explorer** (each has a *Try* button). The API Explorer page is for admins only.
+- 187 API endpoints in release 2 (169 in release 1), all listed in the UI under **API Explorer** (each has a *Try* button). The API Explorer page is for admins only.
 - Data is stored in a JSON file (`backend/data/db.json`). No paid database.
 - Weaknesses for each category are listed in [VULNERABILITIES.md](VULNERABILITIES.md).
 - 50 planted access-control issues (admin actions open to other roles, cross-tenant reads) are listed in [RBAC-ISSUES.md](RBAC-ISSUES.md).
-- 30 planted access-drift cases (a role that could not do something in release 1 can in release 2) are listed in [DRIFT-ISSUES.md](DRIFT-ISSUES.md), with the steps to switch releases.
+- 35 planted access-drift cases (a role that could not do something in release 1 can in release 2) are listed in [DRIFT-ISSUES.md](DRIFT-ISSUES.md), with the steps to switch releases.
 
 ## Demo accounts
 ## URL - https://mohammedghouse86.github.io/CRM_APP

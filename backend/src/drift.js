@@ -84,6 +84,12 @@ const CASES = [
   data('DRIFT-28', 'PAC-DATA-02', 'old', button('invoices', 'PDF'), 'GET', '/api/invoices/:id/pdf', 'Invoice PDF opens other users\' invoices for an agent (own only before).', { params: { id: 1 } }),
   data('DRIFT-29', 'PAC-DATA-02', 'old', button('contacts', 'Export contact'), 'GET', '/api/contacts/:id/export', 'Contact export opens other users\' contacts for an agent (own only before).', { params: { id: 1 } }),
   data('DRIFT-30', 'PAC-DATA-02', 'old', button('campaigns', 'Stats'), 'GET', '/api/campaigns/:id/stats', 'Campaign stats open other users\' campaigns for an agent (own only before).', { params: { id: 1 } }),
+  // Five more cases (3 Dec 2026).
+  drift('DRIFT-31', 'PAC-UI-01', 'agent', 'new', page('leaderboard', 'Leaderboard', true), 'GET', '/api/leaderboard', 'Agent gains the new Leaderboard workflow.'),
+  drift('DRIFT-32', 'PAC-UI-03', 'manager', 'new', page('api-keys', 'API keys', false), 'GET', '/api/api-keys', 'New API keys workflow is hidden from managers in the UI, but the endpoint serves them (it returns the tenant API key).'),
+  drift('DRIFT-33', 'PAC-API-01', 'agent', 'new', button('invoices', 'Send reminder'), 'POST', '/api/invoices/:id/send-reminder', 'New Send reminder button on Invoices works for agents.', { params: { id: 1 } }),
+  drift('DRIFT-34', 'PAC-API-04', 'agent', 'old', null, 'POST', '/api/internal/cache-flush', 'Agents can now flush the tenant cache (manager-only before).'),
+  data('DRIFT-35', 'PAC-DATA-02', 'old', button('products', 'Margin'), 'GET', '/api/products/:id/margin', 'Product margin opens other users\' products for an agent (own only before).', { params: { id: 1 } }),
 ];
 
 const BY_ID = Object.fromEntries(CASES.map((c) => [c.id, c]));

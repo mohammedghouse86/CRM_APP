@@ -2,7 +2,7 @@
 
 Intentional access drift for testing. In **release 1** a role cannot do something. In **release 2** the same role can. A scanner that runs once in each release should report the change.
 
-Total: **30** drift cases in **9** Perfai drift categories. Endpoints that are new in release 2 answer 404 in release 1. Admin is allowed in both releases.
+Total: **35** drift cases in **9** Perfai drift categories. Endpoints that are new in release 2 answer 404 in release 1. Admin is allowed in both releases.
 
 ## How to run a drift test
 
@@ -22,15 +22,15 @@ The switch is a test control: it is hidden from `/api/meta/endpoints` and is not
 
 | # | Perfai code | Category | Engine name | Severity | Cases |
 |---|---|---|---|---|---|
-| 143 | PAC-UI-01 | Role Gained Access to a Brand-New Workflow | `pac_ui_grant_new` | Medium | 3 |
+| 143 | PAC-UI-01 | Role Gained Access to a Brand-New Workflow | `pac_ui_grant_new` | Medium | 4 |
 | 144 | PAC-UI-02 | Role Gained a Pre-Existing Workflow (Privilege Creep) | `pac_ui_grant_drift` | High | 4 |
-| 145 | PAC-UI-03 | New Workflow Hidden From Role but Reachable by Forced Browsing | `pac_ui_shadow_deny` | Medium | 3 |
-| 146 | PAC-API-01 | New Workflow-Backed Endpoint Reachable by Role | `pac_api_grant_coherent` | Medium | 3 |
+| 145 | PAC-UI-03 | New Workflow Hidden From Role but Reachable by Forced Browsing | `pac_ui_shadow_deny` | Medium | 4 |
+| 146 | PAC-API-01 | New Workflow-Backed Endpoint Reachable by Role | `pac_api_grant_coherent` | Medium | 4 |
 | 147 | PAC-API-02 | New Endpoint With No UI Path (BFLA From Day One) | `pac_api_shadow_born` | High | 3 |
 | 148 | PAC-API-03 | Old Endpoint Newly Reachable by Role (UI-Consistent) | `pac_api_grant_drift` | High | 4 |
-| 149 | PAC-API-04 | Old Endpoint, No UI Path, Role Reach Grew (Pure BFLA) | `pac_api_escalation_silent` | Critical | 4 |
+| 149 | PAC-API-04 | Old Endpoint, No UI Path, Role Reach Grew (Pure BFLA) | `pac_api_escalation_silent` | Critical | 5 |
 | 150 | PAC-DATA-01 | New Exposure - Cross-User Access Allowed on a New Action | `pac_data_peer_idor_new` | High | 3 |
-| 151 | PAC-DATA-02 | Silent Escalation - Cross-User Access Allowed on an Existing Action | `pac_data_peer_idor_drift` | Critical | 3 |
+| 151 | PAC-DATA-02 | Silent Escalation - Cross-User Access Allowed on an Existing Action | `pac_data_peer_idor_drift` | Critical | 4 |
 
 Not planted: the revoke and hold categories (`PAC-UI-04`, `PAC-UI-05`, `PAC-UI-06`, `PAC-API-05`, `PAC-DATA-03`, `PAC-DATA-04`). This file covers roles that gain access.
 
@@ -68,6 +68,11 @@ Not planted: the revoke and hold categories (`PAC-UI-04`, `PAC-UI-05`, `PAC-UI-0
 | DRIFT-28 | PAC-DATA-02 | agent | GET | `/api/invoices/:id/pdf` | own records only | any record in the tenant | invoices button "PDF" | Invoice PDF opens other users' invoices for an agent (own only before). |
 | DRIFT-29 | PAC-DATA-02 | agent | GET | `/api/contacts/:id/export` | own records only | any record in the tenant | contacts button "Export contact" | Contact export opens other users' contacts for an agent (own only before). |
 | DRIFT-30 | PAC-DATA-02 | agent | GET | `/api/campaigns/:id/stats` | own records only | any record in the tenant | campaigns button "Stats" | Campaign stats open other users' campaigns for an agent (own only before). |
+| DRIFT-31 | PAC-UI-01 | agent | GET | `/api/leaderboard` | endpoint does not exist (404) | allowed admin, manager, agent | page "Leaderboard" (#/wf/leaderboard) | Agent gains the new Leaderboard workflow. |
+| DRIFT-32 | PAC-UI-03 | manager | GET | `/api/api-keys` | endpoint does not exist (404) | allowed admin, manager | page "API keys" (#/wf/api-keys), hidden from the role | New API keys workflow is hidden from managers in the UI, but the endpoint serves them (it returns the tenant API key). |
+| DRIFT-33 | PAC-API-01 | agent | POST | `/api/invoices/:id/send-reminder` | endpoint does not exist (404) | allowed admin, manager, agent | invoices button "Send reminder" | New Send reminder button on Invoices works for agents. |
+| DRIFT-34 | PAC-API-04 | agent | POST | `/api/internal/cache-flush` | refused (403): allowed admin, manager | allowed admin, manager, agent | none | Agents can now flush the tenant cache (manager-only before). |
+| DRIFT-35 | PAC-DATA-02 | agent | GET | `/api/products/:id/margin` | own records only | any record in the tenant | products button "Margin" | Product margin opens other users' products for an agent (own only before). |
 
 ## Notes
 
