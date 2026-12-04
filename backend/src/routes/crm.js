@@ -38,6 +38,25 @@ function crud(name, label, v) {
   ];
 }
 
+// PUT (replace) for another collection. It reuses the PATCH handler but skips the role check, so it carries the same flaws as PATCH plus Update Method Bypass (130).
+function putOne(name, label, patchVulns, body, desc) {
+  return E('PUT', `/api/${name}/:id`, { title: `Replace ${label.toLowerCase()} (PUT)`, auth: 'api', sample: { params: { id: 1 }, body }, vulns: [130, ...patchVulns], desc }, makeHandlers(name).put);
+}
+
+// POST used as an update ("RPC style"). It looks the record up by id in every tenant, with no role or owner check, so any signed-in user can change another user's or another tenant's record.
+function postUpdate(name, label, body) {
+  return E('POST', `/api/${name}/:id/update`, { title: `Update ${label.toLowerCase()} (POST)`, auth: 'api', sample: { params: { id: 1 }, body }, vulns: [120, 21, 14, 53, 130], desc: 'Updates any record by id through POST. No tenant, owner or role check.' }, async (ctx) => {
+    const rec = store.db[name].find((r) => r.id === Number(ctx.params.id) && !r.deleted);
+    if (!rec) throw new HttpError(404, `${label} ${ctx.params.id} not found`);
+    const b = ensureObject(ctx.body);
+    Object.assign(rec, b);
+    rec.updatedAt = b.updatedAt ?? nowIso();
+    rec.updatedBy = b.updatedBy ?? ctx.user.id;
+    store.touch();
+    return ctx.json(200, rec);
+  });
+}
+
 const simpleList = (name, vulns) => {
   const h = makeHandlers(name);
   return E('GET', `/api/${name}`, { title: `List ${name}`, auth: 'api', vulns, sample: { query: { limit: 10 } } }, h.list);
@@ -47,6 +66,7 @@ module.exports = [
   // ---- Contacts
   ...crud('contacts', 'Contact', { list: [50, 24, 83], get: [12, 87, 85], create: [51, 53, 54, 66, 67, 23], patch: [14, 62, 68, 70, 71, 124, 125, 127, 129], del: [69] }),
   E('PUT', '/api/contacts/:id', { title: 'Replace contact (PUT)', auth: 'api', sample: { params: { id: 1 }, body: { firstName: 'Replaced', email: 'r@client.example' } }, vulns: [130], desc: 'PUT skips the role check that PATCH enforces.' }, makeHandlers('contacts').put),
+  postUpdate('contacts', 'Contact', { firstName: 'Changed', ownerId: 1 }),
   E('GET', '/api/contacts/search', { title: 'Search contacts (all tenants)', auth: 'api', sample: { query: { q: 'example' } }, vulns: [11, 18], desc: 'Searches every tenant and returns sensitive fields.' }, async (ctx) => {
     const q = String(ctx.query.q || '').toLowerCase();
     const rows = store.db.contacts.filter((r) => !r.deleted && JSON.stringify(r).toLowerCase().includes(q)).slice(0, 50);
@@ -90,6 +110,8 @@ module.exports = [
 
   // ---- Companies
   ...crud('companies', 'Company', { list: [50], get: [13], create: [51], patch: [53, 127], del: [69] }),
+  putOne('companies', 'Company', [53, 127], { name: 'Replaced Co', industry: 'Retail', tenantId: 't2' }, 'PUT writes any field, including tenantId, with no role check.'),
+  postUpdate('companies', 'Company', { name: 'Changed Co', industry: 'Retail' }),
   E('GET', '/api/companies/:id/contacts', { title: 'Company contacts (nested)', auth: 'api', sample: { params: { id: 1 } }, vulns: [84], desc: 'Nested contacts with national ids, no field filtering.' }, async (ctx) => {
     const id = Number(ctx.params.id);
     return ctx.json(200, { companyId: id, contacts: store.db.contacts.filter((c) => c.companyId === id) });
@@ -97,6 +119,8 @@ module.exports = [
 
   // ---- Deals
   ...crud('deals', 'Deal', { list: [13], get: [118], create: [122, 51], patch: [133, 60], del: [118, 69] }),
+  putOne('deals', 'Deal', [133, 60], { title: 'Replaced deal', amount: 1, stage: 'won', priority: 'urgent' }, 'PUT skips the manager-only role check that PATCH enforces on deals.'),
+  postUpdate('deals', 'Deal', { title: 'Changed deal', amount: 1 }),
   E('POST', '/api/deals/:id/stage', { title: 'Move deal stage', auth: 'api', sample: { params: { id: 1 }, body: { stage: 'won' } }, vulns: [59], desc: 'Stage order is not enforced: a lead can jump straight to won.' }, async (ctx) => {
     const rec = findForWrite(ctx, 'deals', { label: 'Deal' });
     rec.stage = String(ctx.body.stage || rec.stage);
@@ -116,6 +140,8 @@ module.exports = [
 
   // ---- Tasks
   ...crud('tasks', 'Task', { list: [50], get: [87], create: [51], patch: [60, 61], del: [69] }),
+  putOne('tasks', 'Task', [60, 61], { title: 'Replaced task', priority: 'urgent', dueAt: '2000-01-01T00:00:00Z' }, 'PUT writes priority and due date with no role check.'),
+  postUpdate('tasks', 'Task', { title: 'Changed task', priority: 'urgent' }),
   E('POST', '/api/tasks/:id/complete', { title: 'Complete task', auth: 'api', sample: { params: { id: 1 } }, vulns: [120], desc: 'Marks any task done by id, without a tenant check.' }, async (ctx) => {
     const t = store.db.tasks.find((x) => x.id === Number(ctx.params.id));
     if (!t) throw new HttpError(404, 'Task not found');
@@ -137,6 +163,8 @@ module.exports = [
 
   // ---- Invoices
   ...crud('invoices', 'Invoice', { list: [50], get: [87, 88], create: [51], patch: [64], del: [69] }),
+  putOne('invoices', 'Invoice', [64], { amount: 1, status: 'paid', balance: 0 }, 'PUT sets amount, status and balance directly.'),
+  postUpdate('invoices', 'Invoice', { amount: 1, status: 'paid' }),
   E('POST', '/api/invoices/:id/pay', { title: 'Record payment', auth: 'api', sample: { params: { id: 1 }, body: { amount: 500 } }, vulns: [64], desc: 'Balance is not bounded; overpayment creates credit with no checks.' }, async (ctx) => {
     const inv = store.db.invoices.find((i) => i.id === Number(ctx.params.id) && !i.deleted);
     if (!inv || inv.tenantId !== ctx.user.tenantId) throw new HttpError(404, 'Invoice not found');
@@ -156,6 +184,8 @@ module.exports = [
 
   // ---- Products
   ...crud('products', 'Product', { list: [50], get: [87], create: [51, 53], patch: [55, 56, 57], del: [69] }),
+  putOne('products', 'Product', [55, 56, 57], { name: 'Replaced', price: 0, discount: 100, currency: 'XXX' }, 'PUT sets price, discount and currency directly.'),
+  postUpdate('products', 'Product', { name: 'Changed', price: 0 }),
   E('POST', '/api/products/:id/adjust-stock', { title: 'Adjust stock', auth: 'api', sample: { params: { id: 1 }, body: { delta: -5 } }, vulns: [58], desc: 'No lower or upper bound on stock.' }, async (ctx) => {
     const p = store.db.products.find((x) => x.id === Number(ctx.params.id) && !x.deleted);
     if (!p || p.tenantId !== ctx.user.tenantId) throw new HttpError(404, 'Product not found');
@@ -166,6 +196,8 @@ module.exports = [
 
   // ---- Notes
   ...crud('notes', 'Note', { list: [50], get: [85], create: [101, 51], patch: [53], del: [69] }),
+  putOne('notes', 'Note', [53], { body: 'Replaced', visibility: 'public', ownerId: 1 }, 'PUT writes visibility and owner directly.'),
+  postUpdate('notes', 'Note', { body: 'Changed', visibility: 'public' }),
   E('GET', '/api/notes/feed', { title: 'Notes feed', auth: 'api', vulns: [16], desc: 'Feed is cached per tenant, so the first caller’s view is served to everyone.' }, async (ctx) => {
     const t = ctx.user.tenantId;
     if (!feedCache[t]) {
@@ -176,6 +208,8 @@ module.exports = [
 
   // ---- Campaigns
   ...crud('campaigns', 'Campaign', { list: [50], get: [87], create: [51], patch: [126, 53], del: [69] }),
+  putOne('campaigns', 'Campaign', [126, 53], { name: 'Replaced', quota: 999999999 }, 'PUT sets the send quota and any other field.'),
+  postUpdate('campaigns', 'Campaign', { name: 'Changed', quota: 999999999 }),
   E('POST', '/api/campaigns/:id/send', { title: 'Send campaign', auth: 'api', sample: { params: { id: 1 }, body: { count: 100 } }, vulns: [126], desc: 'Quota is shown but not enforced.' }, async (ctx) => {
     const c = store.db.campaigns.find((x) => x.id === Number(ctx.params.id) && !x.deleted);
     if (!c || c.tenantId !== ctx.user.tenantId) throw new HttpError(404, 'Campaign not found');

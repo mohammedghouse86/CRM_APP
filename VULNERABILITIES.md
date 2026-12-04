@@ -2,7 +2,7 @@
 
 Every endpoint in this app lists the categories it exhibits. Use this file to check what a scan should find.
 
-- Endpoints: **187**
+- Endpoints: **202**
 - Categories: **151**
 - Covered by at least one endpoint: **148**
 - Host-level or partly host-level (TLS and HTTP redirect are handled by Render): **4** (see notes)
@@ -24,14 +24,14 @@ Every endpoint in this app lists the categories it exhibits. Use this file to ch
 | 11 | Search Data Leak | `Search_Data_Leak` | Access control | Running | `GET /api/contacts/search` |  |
 | 12 | BOLA | `BOLA` | Access control | Running | `GET /api/contacts/:id`<br>`POST /graphql` |  |
 | 13 | Data Access Authorization Anomaly (BOLA) | `Data_Access_Authorization_Anomaly` | Access control | Running | `GET /api/users`<br>`GET /api/companies/:id`<br>`GET /api/deals` |  |
-| 14 | Same-Tenant Resource Ownership Bypass (BOLA) | `BOLA_Same_Tenant_Ownership` | Access control | Running | `PATCH /api/contacts/:id` |  |
+| 14 | Same-Tenant Resource Ownership Bypass (BOLA) | `BOLA_Same_Tenant_Ownership` | Access control | Running | `PATCH /api/contacts/:id`<br>`POST /api/contacts/:id/update`<br>`POST /api/companies/:id/update`<br>`POST /api/deals/:id/update`<br>`POST /api/tasks/:id/update`<br>`POST /api/invoices/:id/update`<br>`POST /api/products/:id/update`<br>`POST /api/notes/:id/update`<br>`POST /api/campaigns/:id/update` |  |
 | 15 | RBAC | `RBAC` | Access control | Running | `GET /api/roles`<br>`GET /api/roles/:name`<br>`PUT /api/users/:id/role` |  |
 | 16 | Cross-User Data Contamination | `CrossUser_Data_Contamination` | Access control | Running | `GET /api/notes/feed` |  |
 | 17 | Search Data Leak - Cross-Tenant (Application) | `App_Search_XTenant` | Access control | Running | `GET /api/search` |  |
 | 18 | Search Data Leak - Same-Tenant Cross-Role (Application) | `App_Search_SameTenant` | Access control | Running | `GET /api/contacts/search`<br>`GET /api/search` |  |
 | 19 | BFLA | `BFLA` | Access control | Running | `DELETE /api/users/:id`<br>`POST /api/admin/users/:id/disable`<br>`POST /api/admin/users/:id/reset-password` |  |
 | 20 | BOLA Cross Roles (Tenant) | `BOLA_Cross_Roles` | Access control | Running | `GET /api/users/:id` |  |
-| 21 | BOLA Cross-Tenant Role Access | `BOLA_Cross_Tenant` | Access control | Running | `GET /api/tenants`<br>`GET /api/tenants/:id` |  |
+| 21 | BOLA Cross-Tenant Role Access | `BOLA_Cross_Tenant` | Access control | Running | `GET /api/tenants`<br>`GET /api/tenants/:id`<br>`POST /api/contacts/:id/update`<br>`POST /api/companies/:id/update`<br>`POST /api/deals/:id/update`<br>`POST /api/tasks/:id/update`<br>`POST /api/invoices/:id/update`<br>`POST /api/products/:id/update`<br>`POST /api/notes/:id/update`<br>`POST /api/campaigns/:id/update` |  |
 | 22 | Privilege Escalation | `Privilege Escalation` | Access control | Running | `POST /api/users`<br>`PATCH /api/users/me`<br>`PATCH /api/users/:id`<br>`PUT /api/users/:id/role` |  |
 | 23 | Cross-Tenant Data Contamination | `Cross-Tenant Data Contamination` | Access control | Running | `POST /api/contacts` |  |
 | 24 | Query Parameter Toggle | `Query_Param_Toggle` | Access control | Running | `GET /api/contacts` |  |
@@ -63,18 +63,18 @@ Every endpoint in this app lists the categories it exhibits. Use this file to ch
 | 50 | Read (Valid) | `DB_Read` | Business-logic writes | Running | `GET /api/contacts`<br>`GET /api/companies`<br>`GET /api/tasks`<br>`GET /api/tasks/:id/comments`<br>`GET /api/invoices`<br>`GET /api/products`<br>`GET /api/notes`<br>`GET /api/campaigns`<br>`GET /api/activities`<br>`GET /api/tags`<br>`GET /api/pipelines`<br>`GET /api/categories`<br>`GET /api/dashboard/kpis`<br>`GET /api/notifications`<br>`GET /api/files`<br>`GET /api/webhooks`<br>`GET /api/plans`<br>`GET /api/subscriptions`<br>`GET /api/audit` |  |
 | 51 | Write (Valid) | `DB_Write` | Business-logic writes | Running | `POST /api/contacts`<br>`POST /api/contacts/import`<br>`POST /api/companies`<br>`POST /api/deals`<br>`POST /api/tasks`<br>`POST /api/invoices`<br>`POST /api/products`<br>`POST /api/notes`<br>`POST /api/campaigns`<br>`POST /api/activities`<br>`POST /api/tags`<br>`POST /api/webhooks`<br>`POST /api/subscriptions` |  |
 | 52 | Audit Data Tampering | `Audit_Data_Tampering` | Business-logic writes | Running | `POST /api/audit`<br>`PATCH /api/audit/:id`<br>`DELETE /api/audit/:id` |  |
-| 53 | Mass Assignment | `Mass_Assignment` | Business-logic writes | Running | `POST /api/users`<br>`POST /api/contacts`<br>`POST /api/contacts/import`<br>`PATCH /api/companies/:id`<br>`POST /api/products`<br>`PATCH /api/notes/:id`<br>`PATCH /api/campaigns/:id`<br>`POST /api/tags`<br>`POST /api/notifications/:id/read` |  |
+| 53 | Mass Assignment | `Mass_Assignment` | Business-logic writes | Running | `POST /api/users`<br>`POST /api/contacts`<br>`POST /api/contacts/:id/update`<br>`POST /api/contacts/import`<br>`PATCH /api/companies/:id`<br>`PUT /api/companies/:id`<br>`POST /api/companies/:id/update`<br>`POST /api/deals/:id/update`<br>`POST /api/tasks/:id/update`<br>`POST /api/invoices/:id/update`<br>`POST /api/products`<br>`POST /api/products/:id/update`<br>`PATCH /api/notes/:id`<br>`PUT /api/notes/:id`<br>`POST /api/notes/:id/update`<br>`PATCH /api/campaigns/:id`<br>`PUT /api/campaigns/:id`<br>`POST /api/campaigns/:id/update`<br>`POST /api/tags`<br>`POST /api/notifications/:id/read` |  |
 | 54 | Creation-Time Injection | `Creation_Time_Injection` | Business-logic writes | Running | `POST /api/contacts` |  |
-| 55 | Currency / Exchange-Rate Write Bypass | `Pac_Attr_Currency_Write_Bypass` | Business-logic writes | Running | `PATCH /api/products/:id`<br>`POST /api/orders/checkout` |  |
-| 56 | Discount / Coupon Write Bypass | `Pac_Attr_Discount_Write_Bypass` | Business-logic writes | Running | `PATCH /api/products/:id`<br>`POST /api/orders/checkout` |  |
-| 57 | Price / Amount Write Bypass | `Pac_Attr_Price_Write_Bypass` | Business-logic writes | Running | `PATCH /api/products/:id`<br>`POST /api/orders/checkout` |  |
+| 55 | Currency / Exchange-Rate Write Bypass | `Pac_Attr_Currency_Write_Bypass` | Business-logic writes | Running | `PATCH /api/products/:id`<br>`PUT /api/products/:id`<br>`POST /api/orders/checkout` |  |
+| 56 | Discount / Coupon Write Bypass | `Pac_Attr_Discount_Write_Bypass` | Business-logic writes | Running | `PATCH /api/products/:id`<br>`PUT /api/products/:id`<br>`POST /api/orders/checkout` |  |
+| 57 | Price / Amount Write Bypass | `Pac_Attr_Price_Write_Bypass` | Business-logic writes | Running | `PATCH /api/products/:id`<br>`PUT /api/products/:id`<br>`POST /api/orders/checkout` |  |
 | 58 | Quantity / Inventory Write Bypass | `Pac_Attr_Quantity_Write_Bypass` | Business-logic writes | Running | `POST /api/products/:id/adjust-stock`<br>`POST /api/orders/checkout` |  |
 | 59 | Workflow-Gate Write Bypass | `Pac_Attr_Workflow_Gate_Write_Bypass` | Business-logic writes | Running | `POST /api/deals/:id/stage` |  |
-| 60 | Priority / Escalation Write Bypass | `Pac_Attr_Priority_Write_Bypass` | Business-logic writes | Running | `PATCH /api/deals/:id`<br>`PATCH /api/tasks/:id` |  |
-| 61 | SLA Due-Date Write Bypass | `Pac_Attr_Sla_Due_Date_Write_Bypass` | Business-logic writes | Running | `PATCH /api/tasks/:id` |  |
+| 60 | Priority / Escalation Write Bypass | `Pac_Attr_Priority_Write_Bypass` | Business-logic writes | Running | `PATCH /api/deals/:id`<br>`PUT /api/deals/:id`<br>`PATCH /api/tasks/:id`<br>`PUT /api/tasks/:id` |  |
+| 61 | SLA Due-Date Write Bypass | `Pac_Attr_Sla_Due_Date_Write_Bypass` | Business-logic writes | Running | `PATCH /api/tasks/:id`<br>`PUT /api/tasks/:id` |  |
 | 62 | Soft-Delete State Write Bypass | `Pac_Attr_Soft_Delete_State_Write_Bypass` | Business-logic writes | Running | `PATCH /api/contacts/:id` |  |
 | 63 | Malicious File Acceptance | `Malicious_File_Acceptance` | Business-logic writes | Running | `POST /api/files/upload` |  |
-| 64 | Credit / Balance Write Bypass | `Pac_Attr_Credit_Balance_Write_Bypass` | Business-logic writes | Running | `PATCH /api/invoices/:id`<br>`POST /api/invoices/:id/pay`<br>`POST /api/orders/checkout` |  |
+| 64 | Credit / Balance Write Bypass | `Pac_Attr_Credit_Balance_Write_Bypass` | Business-logic writes | Running | `PATCH /api/invoices/:id`<br>`PUT /api/invoices/:id`<br>`POST /api/invoices/:id/pay`<br>`POST /api/orders/checkout` |  |
 | 65 | Audit-Correlation Write Bypass | `Pac_Attr_Audit_Correlation_Bypass` | Business-logic writes | Running | `POST /api/audit` |  |
 | 66 | Creation Attribution Bypass | `Pac_Attr_Creation_Attribution_Bypass` | Business-logic writes | Running | `POST /api/contacts`<br>`POST /api/activities` |  |
 | 67 | Creation Timestamp Bypass | `Pac_Attr_Creation_Timestamp_Bypass` | Business-logic writes | Running | `POST /api/contacts` |  |
@@ -130,20 +130,20 @@ Every endpoint in this app lists the categories it exhibits. Use this file to ch
 | 117 | BFLA - Same-Tenant Action (Agent via API) | `Agent_Api_SameTenant_Execute` | AI agent access | On, never ran (30 days) | `POST /api/agent/actions/:name` |  |
 | 118 | BAC_Inconsistent_Permissions | `BAC_Inconsistent_Permissions` | Access control | On, never ran (30 days) | `GET /api/deals/:id`<br>`DELETE /api/deals/:id` |  |
 | 119 | BPLA | `BPLA` | Access control | On, never ran (30 days) | `GET /api/entitlements/check` |  |
-| 120 | Blind Mutate / IDOR | `Blind_Mutate_IDOR` | Business-logic writes | On, never ran (30 days) | `POST /api/tasks/:id/complete` |  |
+| 120 | Blind Mutate / IDOR | `Blind_Mutate_IDOR` | Business-logic writes | On, never ran (30 days) | `POST /api/contacts/:id/update`<br>`POST /api/companies/:id/update`<br>`POST /api/deals/:id/update`<br>`POST /api/tasks/:id/update`<br>`POST /api/tasks/:id/complete`<br>`POST /api/invoices/:id/update`<br>`POST /api/products/:id/update`<br>`POST /api/notes/:id/update`<br>`POST /api/campaigns/:id/update` |  |
 | 121 | Composite Bypass | `Composite_Bypass` | Business-logic writes | On, never ran (30 days) | `POST /api/deals/:id/transfer` |  |
 | 122 | Create Bypass | `Create_Bypass` | Business-logic writes | On, never ran (30 days) | `POST /api/deals` |  |
 | 123 | Delete Equivalence | `Delete_Equivalence` | Business-logic writes | On, never ran (30 days) | `POST /api/contacts/:id/archive` |  |
 | 124 | Ownership-Assignment Write Bypass | `Pac_Attr_Ownership_Assignment_Write_Bypass` | Business-logic writes | On, never ran (30 days) | `PATCH /api/contacts/:id`<br>`POST /api/deals/:id/transfer` |  |
 | 125 | Primary-Key Write Bypass | `Pac_Attr_Primary_Key_Write_Bypass` | Business-logic writes | On, never ran (30 days) | `PATCH /api/users/:id`<br>`PATCH /api/contacts/:id` |  |
-| 126 | Quota / Rate-Limit Write Bypass | `Pac_Attr_Quota_Limit_Write_Bypass` | Business-logic writes | On, never ran (30 days) | `PATCH /api/campaigns/:id`<br>`POST /api/campaigns/:id/send`<br>`PATCH /api/subscriptions/:id` |  |
-| 127 | Relationship-Key Write Bypass | `Pac_Attr_Relationship_Key_Write_Bypass` | Business-logic writes | On, never ran (30 days) | `PATCH /api/contacts/:id`<br>`PATCH /api/companies/:id` |  |
+| 126 | Quota / Rate-Limit Write Bypass | `Pac_Attr_Quota_Limit_Write_Bypass` | Business-logic writes | On, never ran (30 days) | `PATCH /api/campaigns/:id`<br>`PUT /api/campaigns/:id`<br>`POST /api/campaigns/:id/send`<br>`PATCH /api/subscriptions/:id` |  |
+| 127 | Relationship-Key Write Bypass | `Pac_Attr_Relationship_Key_Write_Bypass` | Business-logic writes | On, never ran (30 days) | `PATCH /api/contacts/:id`<br>`PATCH /api/companies/:id`<br>`PUT /api/companies/:id` |  |
 | 128 | Subscription Entitlement Write Bypass | `Pac_Attr_Entitlement_Write_Bypass` | Business-logic writes | On, never ran (30 days) | `POST /api/subscriptions` |  |
 | 129 | Tenant-Boundary Write Bypass | `Pac_Attr_Tenant_Boundary_Write_Bypass` | Business-logic writes | On, never ran (30 days) | `POST /api/users`<br>`PATCH /api/contacts/:id` |  |
-| 130 | Update Method Bypass | `Update_Method_Bypass` | Business-logic writes | On, never ran (30 days) | `PUT /api/contacts/:id` |  |
+| 130 | Update Method Bypass | `Update_Method_Bypass` | Business-logic writes | On, never ran (30 days) | `PUT /api/contacts/:id`<br>`POST /api/contacts/:id/update`<br>`PUT /api/companies/:id`<br>`POST /api/companies/:id/update`<br>`PUT /api/deals/:id`<br>`POST /api/deals/:id/update`<br>`PUT /api/tasks/:id`<br>`POST /api/tasks/:id/update`<br>`PUT /api/invoices/:id`<br>`POST /api/invoices/:id/update`<br>`PUT /api/products/:id`<br>`POST /api/products/:id/update`<br>`PUT /api/notes/:id`<br>`POST /api/notes/:id/update`<br>`PUT /api/campaigns/:id`<br>`POST /api/campaigns/:id/update` |  |
 | 131 | Verification-Status Write Bypass | `Pac_Attr_Verification_Status_Write_Bypass` | Business-logic writes | On, never ran (30 days) | `PATCH /api/users/:id` |  |
 | 132 | access-check | `access-check` | Customer custom category | On, never ran (30 days) | `GET /api/access-check` |  |
-| 133 | grades-modification-restriction | `grades-modification-restriction` | Customer custom category | On, never ran (30 days) | `PATCH /api/deals/:id` |  |
+| 133 | grades-modification-restriction | `grades-modification-restriction` | Customer custom category | On, never ran (30 days) | `PATCH /api/deals/:id`<br>`PUT /api/deals/:id` |  |
 | 134 | policy-holder-modification-after-expiry | `policy-holder-modification-after-expiry` | Customer custom category | On, never ran (30 days) | `PATCH /api/subscriptions/:id` |  |
 | 135 | sbac-matrix-data-integrity | `sbac-matrix-data-integrity` | Customer custom category | On, never ran (30 days) | `GET /api/matrix`<br>`PUT /api/matrix` |  |
 | 136 | Unbounded GraphQL Query Depth | `Unbounded GraphQL Query Depth` | GraphQL | On, never ran (30 days) | `POST /graphql` |  |
@@ -207,6 +207,7 @@ Every endpoint in this app lists the categories it exhibits. Use this file to ch
 | PATCH | `/api/contacts/:id` | CRM records | api | 14, 62, 68, 70, 71, 124, 125, 127, 129 |
 | DELETE | `/api/contacts/:id` | CRM records | api | 69 |
 | PUT | `/api/contacts/:id` | CRM records | api | 130 |
+| POST | `/api/contacts/:id/update` | CRM records | api | 120, 21, 14, 53, 130 |
 | GET | `/api/contacts/search` | CRM records | api | 11, 18 |
 | GET | `/api/contacts/export` | CRM records | api | 83 |
 | POST | `/api/contacts/import` | CRM records | api | 53, 51 |
@@ -217,12 +218,16 @@ Every endpoint in this app lists the categories it exhibits. Use this file to ch
 | POST | `/api/companies` | CRM records | api | 51 |
 | PATCH | `/api/companies/:id` | CRM records | api | 53, 127 |
 | DELETE | `/api/companies/:id` | CRM records | api | 69 |
+| PUT | `/api/companies/:id` | CRM records | api | 130, 53, 127 |
+| POST | `/api/companies/:id/update` | CRM records | api | 120, 21, 14, 53, 130 |
 | GET | `/api/companies/:id/contacts` | CRM records | api | 84 |
 | GET | `/api/deals` | CRM records | api | 13 |
 | GET | `/api/deals/:id` | CRM records | api | 118 |
 | POST | `/api/deals` | CRM records | api | 122, 51 |
 | PATCH | `/api/deals/:id` | CRM records | api | 133, 60 |
 | DELETE | `/api/deals/:id` | CRM records | api | 118, 69 |
+| PUT | `/api/deals/:id` | CRM records | api | 130, 133, 60 |
+| POST | `/api/deals/:id/update` | CRM records | api | 120, 21, 14, 53, 130 |
 | POST | `/api/deals/:id/stage` | CRM records | api | 59 |
 | POST | `/api/deals/:id/transfer` | CRM records | api | 121, 124 |
 | GET | `/api/tasks` | CRM records | api | 50 |
@@ -230,6 +235,8 @@ Every endpoint in this app lists the categories it exhibits. Use this file to ch
 | POST | `/api/tasks` | CRM records | api | 51 |
 | PATCH | `/api/tasks/:id` | CRM records | api | 60, 61 |
 | DELETE | `/api/tasks/:id` | CRM records | api | 69 |
+| PUT | `/api/tasks/:id` | CRM records | api | 130, 60, 61 |
+| POST | `/api/tasks/:id/update` | CRM records | api | 120, 21, 14, 53, 130 |
 | POST | `/api/tasks/:id/complete` | CRM records | api | 120 |
 | GET | `/api/tasks/:id/comments` | CRM records | api | 50 |
 | POST | `/api/tasks/:id/comments` | CRM records | api | 101 |
@@ -238,6 +245,8 @@ Every endpoint in this app lists the categories it exhibits. Use this file to ch
 | POST | `/api/invoices` | CRM records | api | 51 |
 | PATCH | `/api/invoices/:id` | CRM records | api | 64 |
 | DELETE | `/api/invoices/:id` | CRM records | api | 69 |
+| PUT | `/api/invoices/:id` | CRM records | api | 130, 64 |
+| POST | `/api/invoices/:id/update` | CRM records | api | 120, 21, 14, 53, 130 |
 | POST | `/api/invoices/:id/pay` | CRM records | api | 64 |
 | POST | `/api/invoices/:id/approve` | CRM records | api | 25 |
 | GET | `/api/products` | CRM records | api | 50 |
@@ -245,18 +254,24 @@ Every endpoint in this app lists the categories it exhibits. Use this file to ch
 | POST | `/api/products` | CRM records | api | 51, 53 |
 | PATCH | `/api/products/:id` | CRM records | api | 55, 56, 57 |
 | DELETE | `/api/products/:id` | CRM records | api | 69 |
+| PUT | `/api/products/:id` | CRM records | api | 130, 55, 56, 57 |
+| POST | `/api/products/:id/update` | CRM records | api | 120, 21, 14, 53, 130 |
 | POST | `/api/products/:id/adjust-stock` | CRM records | api | 58 |
 | GET | `/api/notes` | CRM records | api | 50 |
 | GET | `/api/notes/:id` | CRM records | api | 85 |
 | POST | `/api/notes` | CRM records | api | 101, 51 |
 | PATCH | `/api/notes/:id` | CRM records | api | 53 |
 | DELETE | `/api/notes/:id` | CRM records | api | 69 |
+| PUT | `/api/notes/:id` | CRM records | api | 130, 53 |
+| POST | `/api/notes/:id/update` | CRM records | api | 120, 21, 14, 53, 130 |
 | GET | `/api/notes/feed` | CRM records | api | 16 |
 | GET | `/api/campaigns` | CRM records | api | 50 |
 | GET | `/api/campaigns/:id` | CRM records | api | 87 |
 | POST | `/api/campaigns` | CRM records | api | 51 |
 | PATCH | `/api/campaigns/:id` | CRM records | api | 126, 53 |
 | DELETE | `/api/campaigns/:id` | CRM records | api | 69 |
+| PUT | `/api/campaigns/:id` | CRM records | api | 130, 126, 53 |
+| POST | `/api/campaigns/:id/update` | CRM records | api | 120, 21, 14, 53, 130 |
 | POST | `/api/campaigns/:id/send` | CRM records | api | 126 |
 | POST | `/api/orders/checkout` | CRM records | api | 55, 56, 57, 58, 64, 68 |
 | GET | `/api/activities` | CRM records | api | 50 |
